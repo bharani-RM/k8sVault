@@ -1,0 +1,52 @@
+services:
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    environment: &awsenv
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      AWS_DEFAULT_REGION: ${AWS_REGION:-ap-south-1}
+      AWS_SECRET_NAME: ${AWS_SECRET_NAME:-file-management/app}
+      AWS_SDK_LOAD_CONFIG: "1"
+    volumes: &awsvol
+       - ${USERPROFILE}/.aws:/root/.aws
+    restart: unless-stopped
+
+  files-service:
+    build:
+      context: .
+      dockerfile: services/files/Dockerfile
+    environment: *awsenv
+    volumes: *awsvol
+    depends_on:
+      - auth-service
+    restart: unless-stopped
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: services/audit/Dockerfile
+    environment: *awsenv
+    volumes: *awsvol
+    depends_on:
+      - auth-service
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - auth-service
+      - files-service
+      - audit-service
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped

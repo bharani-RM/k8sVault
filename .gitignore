@@ -1,0 +1,11 @@
+.env*
+!.env.example
+.aws/
+*.pem
+*.key
+credentials
+*.pyc
+__pycache__/
+node_modules/
+dist/
+.vite/

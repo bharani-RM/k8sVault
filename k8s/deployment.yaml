@@ -1,0 +1,128 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: file-management
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      serviceAccountName: auth-service-sa
+      containers:
+        - name: auth
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/fileapp-auth:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8001
+          env:
+            - name: AWS_REGION
+              value: ap-south-1
+            - name: AWS_SECRET_NAME
+              value: file-management/app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files-service
+  namespace: file-management
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: files-service
+  template:
+    metadata:
+      labels:
+        app: files-service
+    spec:
+      serviceAccountName: files-service-sa
+      containers:
+        - name: files
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/fileapp-files:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8002
+          env:
+            - name: AWS_REGION
+              value: ap-south-1
+            - name: AWS_SECRET_NAME
+              value: file-management/app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: audit-service
+  namespace: file-management
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: audit-service
+  template:
+    metadata:
+      labels:
+        app: audit-service
+    spec:
+      serviceAccountName: audit-service-sa
+      containers:
+        - name: audit
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/fileapp-audit:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8003
+          env:
+            - name: AWS_REGION
+              value: ap-south-1
+            - name: AWS_SECRET_NAME
+              value: file-management/app
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: file-management
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+        - name: gateway
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/fileapp-gateway:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: file-management
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/fileapp-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
